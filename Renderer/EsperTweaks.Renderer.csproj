@@ -1,0 +1,44 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <AssemblyName>EsperTweaks.Renderer</AssemblyName>
+    <RootNamespace>EsperTweaks.Renderer</RootNamespace>
+    <DebugType>none</DebugType>
+    <ResonitePath Condition="'$(ResonitePath)' == ''">C:\Program Files (x86)\Steam\steamapps\common\Resonite</ResonitePath>
+    <Managed>$(ResonitePath)\Renderer\Renderite.Renderer_Data\Managed</Managed>
+    <GameInstalled Condition="Exists('$(Managed)\Renderite.Unity.dll')">true</GameInstalled>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="..\Shared\**\*.cs" Link="Shared\%(RecursiveDir)%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Lib.Harmony" Version="2.4.3" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(GameInstalled)' == 'true'">
+    <Reference Include="Renderite.Unity" HintPath="$(Managed)\Renderite.Unity.dll" Private="false" />
+    <Reference Include="Renderite.Shared" HintPath="$(Managed)\Renderite.Shared.dll" Private="false" />
+    <Reference Include="UnityEngine.CoreModule" HintPath="$(Managed)\UnityEngine.CoreModule.dll" Private="false" />
+    <Reference Include="System.Memory" HintPath="$(Managed)\System.Memory.dll" Private="false" />
+    <Reference Include="netstandard" HintPath="$(Managed)\netstandard.dll" Private="false" />
+    <Reference Include="Assembly-CSharp" HintPath="$(Managed)\Assembly-CSharp.dll" Private="false" />
+    <Reference Include="UnityEngine.VRModule" HintPath="$(Managed)\UnityEngine.VRModule.dll" Private="false" />
+    <Reference Include="SteamVR" HintPath="$(Managed)\SteamVR.dll" Private="false" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(GameInstalled)' != 'true'">
+    <PackageDownload Include="Resonite.GameLibs" Version="[$(GameLibsVersion)]" />
+    <PackageReference Include="UnityEngine.Modules" Version="2019.4.19" PrivateAssets="all" ExcludeAssets="runtime" />
+    <PackageReference Include="System.Memory" Version="4.6.0" PrivateAssets="all" ExcludeAssets="runtime" />
+    <Reference Include="Renderite.Unity" HintPath="lib\Renderite.Unity.dll" Private="false" />
+    <Reference Include="Renderite.Shared" HintPath="lib\Renderite.Shared.dll" Private="false" />
+    <Reference Include="Assembly-CSharp" HintPath="$(NuGetPackageRoot)resonite.gamelibs\$(GameLibsVersion)\ref\net11.0\Assembly-CSharp.dll" Private="false" />
+    <Reference Include="SteamVR" HintPath="lib\SteamVR.dll" Private="false" />
+  </ItemGroup>
+
+</Project>

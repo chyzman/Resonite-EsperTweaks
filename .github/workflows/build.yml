@@ -1,0 +1,49 @@
+name: Build
+
+on:
+  push:
+    branches: ["**"]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 11.0.x
+
+      - name: Get Doorstop
+        shell: pwsh
+        run: |
+          Invoke-WebRequest https://github.com/NeighTools/UnityDoorstop/releases/download/v4.4.1/doorstop_win_release_4.4.1.zip -OutFile doorstop.zip
+          Expand-Archive doorstop.zip -DestinationPath doorstop
+
+      - name: Build
+        shell: pwsh
+        run: |
+          $buildArgs = @("-c", "Release", "-p:DeployTo=None", "-p:DoorstopDir=$PWD\doorstop\x64")
+          if ("${{ github.ref_type }}" -eq "tag") { $buildArgs += "-p:Version=$("${{ github.ref_name }}".TrimStart('v'))" }
+          dotnet build EsperTweaks.csproj @buildArgs
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: EsperTweaks
+          path: bin/Release/net11.0/EsperTweaks.dll
+
+      - name: Release
+        if: github.ref_type == 'tag'
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            bin/Release/net11.0/EsperTweaks.dll
+            LICENSE.md
+            THIRD-PARTY.md
+            licenses/*
+          generate_release_notes: true

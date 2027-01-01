@@ -1,0 +1,91 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>EsperTweaks</AssemblyName>
+    <RootNamespace>EsperTweaks</RootNamespace>
+    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+    <ResonitePath Condition="'$(ResonitePath)' == ''">C:\Program Files (x86)\Steam\steamapps\common\Resonite</ResonitePath>
+    <GameInstalled Condition="Exists('$(ResonitePath)\FrooxEngine.dll')">true</GameInstalled>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(GameInstalled)' == 'true'">
+    <Reference Include="ResoniteModLoader" HintPath="$(ResonitePath)\Libraries\ResoniteModLoader.dll" Private="false" />
+    <Reference Include="0Harmony" HintPath="$(ResonitePath)\BepInEx\core\0Harmony.dll" Private="false" />
+    <Reference Include="FrooxEngine" HintPath="$(ResonitePath)\FrooxEngine.dll" Private="false" />
+    <Reference Include="Elements.Core" HintPath="$(ResonitePath)\Elements.Core.dll" Private="false" />
+    <Reference Include="Renderite.Shared" HintPath="$(ResonitePath)\Renderite.Shared.dll" Private="false" />
+    <Reference Include="Elements.Assets" HintPath="$(ResonitePath)\Elements.Assets.dll" Private="false" />
+    <Reference Include="YellowDogMan.Cloudtoid.Interprocess" HintPath="$(ResonitePath)\YellowDogMan.Cloudtoid.Interprocess.dll" Private="false" />
+    <Reference Include="ProtoFlux.Core" HintPath="$(ResonitePath)\ProtoFlux.Core.dll" Private="false" />
+    <Reference Include="BepInEx.Core" HintPath="$(ResonitePath)\BepInEx\core\BepInEx.Core.dll" Private="false" />
+    <Reference Include="BepInEx.NET.Common" HintPath="$(ResonitePath)\BepInEx\core\BepInEx.NET.Common.dll" Private="false" />
+    <Reference Include="SkyFrost.Base" HintPath="$(ResonitePath)\SkyFrost.Base.dll" Private="false" />
+    <Reference Include="ResoniteLink" HintPath="$(ResonitePath)\ResoniteLink.dll" Private="false" />
+    <Reference Include="SkyFrost.Base.Models" HintPath="$(ResonitePath)\SkyFrost.Base.Models.dll" Private="false" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(GameInstalled)' != 'true'">
+    <PackageReference Include="Resonite.GameLibs" Version="[$(GameLibsVersion)]" PrivateAssets="all" ExcludeAssets="runtime;build;buildTransitive" />
+    <PackageReference Include="ResoniteModLoader" Version="5.0.6" PrivateAssets="all" ExcludeAssets="runtime;build;buildTransitive" />
+    <PackageReference Include="HarmonyX" Version="2.16.1" PrivateAssets="all" ExcludeAssets="runtime;build;buildTransitive" />
+    <PackageReference Include="BepInEx.Core" Version="6.0.0-be.794" PrivateAssets="all" ExcludeAssets="runtime;build;buildTransitive" />
+    <PackageReference Include="BepInEx.NET.Common" Version="6.0.0-be.794" PrivateAssets="all" ExcludeAssets="runtime;build;buildTransitive" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <RendererOut>Renderer\bin\$(Configuration)\net48</RendererOut>
+    <DoorstopDir>$(ResonitePath)\BepInEx\plugins\ResoniteModding-RenderiteHook\RenderiteHook\Doorstop</DoorstopDir>
+  </PropertyGroup>
+  <Target Name="NeedDoorstop" BeforeTargets="CoreCompile">
+    <Error Condition="!Exists('$(DoorstopDir)\winhttp.dll')" Text="Doorstop not found at $(DoorstopDir). Install the RenderiteHook BepInEx plugin, or pass -p:DoorstopDir=&lt;folder with winhttp.dll&gt;." />
+  </Target>
+
+  <Target Name="WritePluginInfo" BeforeTargets="CoreCompile">
+    <PropertyGroup>
+      <PluginInfoFile>$(IntermediateOutputPath)PluginInfo.g.cs</PluginInfoFile>
+    </PropertyGroup>
+    <WriteLinesToFile File="$(PluginInfoFile)" Overwrite="true" WriteOnlyWhenDifferent="true" Lines="namespace EsperTweaks%3B;static class PluginInfo { public const string Guid = &quot;esper.espertweaks&quot;%3B public const string Name = &quot;$(AssemblyName)&quot;%3B public const string Author = &quot;Esper&quot;%3B public const string Version = &quot;$(Version)&quot;%3B }" />
+    <ItemGroup>
+      <Compile Include="$(PluginInfoFile)" />
+    </ItemGroup>
+  </Target>
+
+  <ItemGroup>
+    <Compile Remove="Renderer\**" />
+    <None Remove="Renderer\**" />
+    <EmbeddedResource Remove="Renderer\**" />
+    <ProjectReference Include="Renderer\EsperTweaks.Renderer.csproj" ReferenceOutputAssembly="false" SkipGetTargetFrameworkProperties="true" />
+    <EmbeddedResource Include="$(RendererOut)\EsperTweaks.Renderer.dll" LogicalName="RendererSide.EsperTweaks.Renderer.dll" Visible="false" />
+    <EmbeddedResource Include="$(RendererOut)\0Harmony.dll" LogicalName="RendererSide.0Harmony.dll" Visible="false" />
+    <EmbeddedResource Include="$(DoorstopDir)\winhttp.dll" LogicalName="RendererSide.Doorstop.winhttp.dll" Visible="false" />
+    <EmbeddedResource Include="$(DoorstopDir)\.doorstop_version" LogicalName="RendererSide.Doorstop.doorstop_version" Visible="false" />
+    <EmbeddedResource Include="Assets\RecoveringOverlay.png" LogicalName="Assets.RecoveringOverlay.png" Visible="false" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <DeployTo Condition="'$(DeployTo)' == ''">None</DeployTo>
+    <BepInExPlugins Condition="'$(BepInExPlugins)' == ''">$(APPDATA)\com.kesomannen.gale\resonite\profiles\Default\BepInEx\plugins</BepInExPlugins>
+  </PropertyGroup>
+  <Target Name="CopyToMods" AfterTargets="Build" Condition="'$(DeployTo)' != 'None'">
+    <PropertyGroup>
+      <RmlDir>$(ResonitePath)\rml_mods</RmlDir>
+      <PluginDir>$(BepInExPlugins)\Esper-EsperTweaks</PluginDir>
+      <ModsDir Condition="'$(DeployTo)' == 'Rml'">$(RmlDir)</ModsDir>
+      <ModsDir Condition="'$(DeployTo)' != 'Rml'">$(PluginDir)</ModsDir>
+      <OtherDir Condition="'$(DeployTo)' == 'Rml'">$(PluginDir)</OtherDir>
+      <OtherDir Condition="'$(DeployTo)' != 'Rml'">$(RmlDir)</OtherDir>
+      <Stamp>$([System.DateTime]::Now.ToString(yyyyMMddHHmmss))</Stamp>
+    </PropertyGroup>
+    <ItemGroup>
+      <OldMods Include="$(ModsDir)\$(AssemblyName).dll.*.old;$(OtherDir)\$(AssemblyName).dll.*.old" />
+    </ItemGroup>
+    <Delete Files="@(OldMods)" ContinueOnError="true" />
+    <MakeDir Directories="$(ModsDir)" ContinueOnError="true" />
+    <Move SourceFiles="$(ModsDir)\$(AssemblyName).dll" DestinationFiles="$(ModsDir)\$(AssemblyName).dll.$(Stamp).old" Condition="Exists('$(ModsDir)\$(AssemblyName).dll')" ContinueOnError="true" />
+    <Move SourceFiles="$(OtherDir)\$(AssemblyName).dll" DestinationFiles="$(OtherDir)\$(AssemblyName).dll.$(Stamp).old" Condition="Exists('$(OtherDir)\$(AssemblyName).dll')" ContinueOnError="true" />
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(ModsDir)" ContinueOnError="WarnAndContinue" />
+  </Target>
+
+</Project>
