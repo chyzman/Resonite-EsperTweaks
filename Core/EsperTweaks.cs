@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
+using System.Runtime.CompilerServices;
 using Elements.Core;
 using EsperTweaks.Core.Settings;
 using HarmonyLib;
@@ -13,55 +14,41 @@ static class EsperTweaks {
 
     const string FixesSection = "Fixes";
 
-    public static readonly Setting<bool> LessLag = Bool(FixesSection, "less_lag", "Less lag", true,
-        "U read the title", renderer: true);
-    public static readonly Setting<bool> BetterGC = Bool(FixesSection, "better_gc", "Better garbage collection", true,
-        "Less hitching during GC. (Requires Restart)");
-    public static readonly Setting<bool> CrashGuard = Bool(FixesSection, "crash_guard", "Crash guard", true,
-        "Prevent various things from crashing the game");
+    public static readonly Setting<bool> LessLag = Bool(FixesSection, "less_lag", "Less lag", true);
+    public static readonly Setting<bool> BetterGC = Bool(FixesSection, "better_gc", "Better garbage collection", true,"Requires Restart");
+    public static readonly Setting<bool> CrashGuard = Bool(FixesSection, "crash_guard", "Crash guard", true);
     public static readonly Setting<bool> RendererRecovery = Bool(FixesSection, "renderer_recovery", "Renderer recovery", true);
 
     public static readonly Setting<bool> NoLinkTimer = Bool("Worlds", "no_link_timer", "No countdown when opening links", true);
     public static readonly Setting<bool> StayPresent = Bool("Worlds", "stay_present", "Stay present", false);
 
-    public static readonly Setting<bool> AnyonesItems = Bool("Inventory", "anyones_items", "Allow favoriting and spawning facets you don't own", false,
-        "Do note, other people's items can be updated while u have them favorited");
+    public static readonly Setting<bool> AnyonesItems = Bool("Inventory", "anyones_items", "Allow favoriting and spawning facets you don't own", false,"Do note, other people's items can be updated while u have them favorited");
 
-    public static readonly Setting<bool> VrHotswap = Bool("VR", "vr_hotswap", "VR can come and go", true,
-        "Full VR hotswapping", renderer: true);
+    public static readonly Setting<bool> VrHotswap = Bool("VR", "vr_hotswap", "VR Hotswapping", true);
 
-    public static readonly Setting<bool> Foveation = Bool("Foveation", "foveation", "Foveate that shit", true,
-        "Foveate that rendering (Requires renderer restart)", renderer: true);
-    public static readonly Setting<bool> FoveationEyeTracking = Bool("Foveation", "foveation_eye_tracking", "Track Eyes", true,
-        "Use eye tracking for foveation (requires eye tracking (duh))", shownWhen: Foveation);
+    public static readonly Setting<bool> Foveation = Bool("Foveation", "foveation", "Foveate that shit", true,"(Requires renderer restart)");
+    public static readonly Setting<bool> FoveationEyeTracking = Bool("Foveation", "foveation_eye_tracking", "Track Eyes", true,"requires eye tracking (duh)");
 
     public static readonly Setting<bool> StickScroll = Bool("Stick scrolling", "stick_scroll", "Scroll UIs with your sticks", true);
-    public static readonly Setting<float> StickScrollSpeed = Float("Stick scrolling", "stick_scroll_speed", "Scroll speed", 7200f, 1000f, 20000f, "F0",
-        "canvas units per second", shownWhen: StickScroll);
-    public static readonly Setting<bool> IndexJoystick = Bool("Stick scrolling", "index_joystick", "Use the joystick instead of the touchpad (Index controllers)", false,
-        "on Index controllers", shownWhen: StickScroll);
+    public static readonly Setting<float> StickScrollSpeed = Float("Stick scrolling", "stick_scroll_speed", "Scroll speed", 7200f, 1000f, 20000f, "F0","canvas units per second");
+    public static readonly Setting<bool> IndexJoystick = Bool("Stick scrolling", "index_joystick", "Use the joystick instead of the touchpad", false,"on Index controllers");
     public static readonly Setting<bool> WalkWithStickTools = Bool("Stick scrolling", "walk_with_stick_tools", "Allow movement while holding tools", true);
 
     public static readonly Setting<bool> GizmoSizeCap = Bool("Gizmos", "gizmo_size_cap", "Don't let gizmos get stupidly large", true);
     public static readonly Setting<bool> DeselectAllOwnOnly = Bool("Gizmos", "deselect_all_own_only", "Deselect all only kills your own gizmos", false);
 
-    public static readonly Setting<bool> ApplyNumbersOnEnter = Bool("Inspector", "apply_numbers_on_enter", "Apply number fields when you're done typing", true,
-        "instead of on every keystroke");
+    public static readonly Setting<bool> ApplyNumbersOnEnter = Bool("Inspector", "apply_numbers_on_enter", "Apply number fields when you're done typing", true);
 
-    public static readonly Setting<float> TwoHandScaleSnap = Float("Grabbing", "two_hand_scale_snap", "Snap two-hand scaling back to original size", 3f, 0f, 10f, "F1",
-        "within this many percent");
+    public static readonly Setting<float> TwoHandScaleSnap = Float("Grabbing", "two_hand_scale_snap", "Snap two-hand scaling back to original size", 3f, 0f, 10f, "F1", "within this percent");
 
     public static readonly Setting<bool> FacetSpawnEditMode = Bool("Dash", "facet_spawn_edit_mode", "Turn on edit mode when spawning facets", true);
-    public static readonly Setting<bool> FacetEditButton = Bool("Dash", "facet_edit_button", "Edit mode toggle when holding facets", true,
-        "(in the context menu)");
+    public static readonly Setting<bool> FacetEditButton = Bool("Dash", "facet_edit_button", "Edit mode toggle when holding facets", true,"in the context menu");
 
-    static Setting<bool> Bool(string section, string key, string label, bool value, string? note = null, bool renderer = false, Setting<bool>? shownWhen = null) =>
-        Add(new Setting<bool> { Section = section, Key = key, Label = label, Note = note, Default = value, Value = value, RendererRestart = renderer, ShownWhen = Shown(shownWhen) });
+    static Setting<bool> Bool(string section, string key, string label, bool value, string? note = null) =>
+        Add(new Setting<bool> { Section = section, Key = key, Label = label, Note = note, Default = value, Value = value });
 
-    static Setting<float> Float(string section, string key, string label, float value, float min, float max, string format, string? note = null, Setting<bool>? shownWhen = null) =>
-        Add(new Setting<float> { Section = section, Key = key, Label = label, Note = note, Default = value, Value = value, Min = min, Max = max, Format = format, ShownWhen = Shown(shownWhen) });
-
-    static Setting<bool>[] Shown(Setting<bool>? when) => when == null ? Array.Empty<Setting<bool>>() : new[] { when };
+    static Setting<float> Float(string section, string key, string label, float value, float min, float max, string format, string? note = null) =>
+        Add(new Setting<float> { Section = section, Key = key, Label = label, Note = note, Default = value, Value = value, Min = min, Max = max, Format = format });
 
     static T Add<T>(T setting) where T : Setting {
         Options.Add(setting);
@@ -155,6 +142,7 @@ static class EsperTweaks {
         var failed = new List<string>();
         foreach (var type in types.Where(t => t.GetCustomAttributes<HarmonyPatch>().Any())) {
             try {
+                for (var t = type; t != null; t = t.DeclaringType) RuntimeHelpers.RunClassConstructor(t.TypeHandle);
                 harmony.CreateClassProcessor(type).Patch();
                 patched++;
             } catch (Exception e) {

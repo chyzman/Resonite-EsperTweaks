@@ -88,6 +88,7 @@ static class Patcher {
         var failed = new List<string>();
         foreach (var patch in patches) {
             try {
+                for (var t = patch; t != null; t = t.DeclaringType) RuntimeHelpers.RunClassConstructor(t.TypeHandle);
                 if (harmony.CreateClassProcessor(patch).Patch().Count > 0) patched++;
             } catch (Exception e) {
                 failed.Add(PatchName(patch));

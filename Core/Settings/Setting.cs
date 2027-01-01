@@ -7,15 +7,13 @@ abstract class Setting {
     public string Section = "";
     public string Label = "";
     public string? Note; 
-    public Setting<bool>[] ShownWhen = Array.Empty<Setting<bool>>();
-    public bool RendererRestart;
 
     public event Action? Changed;
     protected void RaiseChanged() => Changed?.Invoke();
 
     internal abstract void Load(ISettingsStore store);
 
-    public string Description => Note == null ? Label : $"{Label} ({Note})";
+    public string Description => Note == null ? Label : $"{Label}: {Note}";
 }
 
 sealed class Setting<T> : Setting where T : struct {

@@ -27,7 +27,6 @@ static class Recovery {
     internal static volatile bool GivenUp;
 
     static int _resumeRequested;
-    static int _restartAsked;
     static Attempt? _attempt;
     static readonly Queue<DateTime> RecentCrashes = new();
     static DateTime _beganAt;
@@ -90,9 +89,8 @@ static class Recovery {
             if (!Ready() || !Internals.InitDone(rs)) return false;
             var now = DateTime.UtcNow;
             while (RecentCrashes.Count > 0 && now - RecentCrashes.Peek() > CrashWindow) RecentCrashes.Dequeue();
-            var asked = Interlocked.Exchange(ref _restartAsked, 0) != 0;
-            if (!asked) RecentCrashes.Enqueue(now);
-            giveUp = !asked && RecentCrashes.Count > MaxCrashes;
+            RecentCrashes.Enqueue(now);
+            giveUp = RecentCrashes.Count > MaxCrashes;
             if (!giveUp) {
                 HeldInput.Prepare();
                 _phase = Phase.Down;
@@ -230,14 +228,6 @@ static class Recovery {
         EsperTweaks.Log($"Recovery: back to drawing {(DateTime.UtcNow - _beganAt).TotalSeconds:0.0}s after the renderer died. Fuck yeah.");
         AssetRebuild.AfterResume(rs, _attempt!.Assets!, Interlocked.Exchange(ref _pendingSuspects, new List<AssetKey>()), Generation);
         return true;
-    }
-
-    internal static void RestartForSettings() {
-        var rs = Engine.Current?.RenderSystem;
-        if (rs == null || !Enabled || GivenUp || _phase != Phase.Healthy) return;
-        EsperTweaks.Log("Recovery: restarting the renderer so its settings apply.");
-        Interlocked.Exchange(ref _restartAsked, 1);
-        Internals.TryKill(rs.RendererProcess);
     }
 
     internal static void GiveUp(RenderSystem rs, string reason) {

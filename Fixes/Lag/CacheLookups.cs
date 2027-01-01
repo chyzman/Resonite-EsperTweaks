@@ -89,12 +89,12 @@ static class CacheLookups {
     static class AprilFools {
         sealed record Window(long From, long Until, bool Answer);
 
-        static readonly AccessTools.FieldRef<Engine, bool> Forced = AccessTools.FieldRefAccess<Engine, bool>("_forceAprilFools");
+        static readonly AccessTools.FieldRef<bool> Forced = AccessTools.StaticFieldRefAccess<bool>(AccessTools.Field(typeof(Engine), "_forceAprilFools"));
         static Window? _window;
 
         static bool Prefix(Engine __instance, ref bool __result, out Window? __state) {
             __state = null;
-            if (!EsperTweaks.On(EsperTweaks.LessLag) || __instance.InUniverse || Forced(__instance)) return true;
+            if (!EsperTweaks.On(EsperTweaks.LessLag) || __instance.InUniverse || Forced()) return true;
             var now = DateTime.UtcNow;
             if (_window is { } w && now.Ticks >= w.From && now.Ticks < w.Until) {
                 __result = w.Answer;

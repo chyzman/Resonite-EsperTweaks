@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
+using System.Reflection;
 using System.Runtime.CompilerServices;
 using Elements.Core;
 using FrooxEngine;
@@ -18,8 +20,10 @@ static class LinkIds {
         static void Postfix(ResoniteLinkHost __instance, World world) => Worlds.AddOrUpdate(__instance.References, world);
     }
 
-    [HarmonyPatch(typeof(ResoniteLinkReferenceManager), nameof(ResoniteLinkReferenceManager.ResolveReference), typeof(string))]
+    [HarmonyPatch]
     static class RealRefIDs {
+        static MethodBase TargetMethod() => typeof(ResoniteLinkReferenceManager).GetMethods().Single(m => m.Name == nameof(ResoniteLinkReferenceManager.ResolveReference) && !m.IsGenericMethodDefinition);
+
         static void Postfix(ResoniteLinkReferenceManager __instance, string id, ref IWorldElement? __result) {
             if (__result != null || !id.StartsWith("ID", StringComparison.Ordinal) || !RefID.TryParse(id, out var refId)) return;
             if (!Worlds.TryGetValue(__instance, out var world)) return;

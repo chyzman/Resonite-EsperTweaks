@@ -4,7 +4,6 @@ using System.IO;
 using BepInEx;
 using BepInEx.Configuration;
 using BepInEx.NET.Common;
-using Elements.Core;
 using EsperTweaks.Core.Settings;
 
 namespace EsperTweaks.Core.Loaders;
@@ -25,17 +24,11 @@ public class EsperTweaksBepInEx : BasePlugin {
         public BepInExStore(ConfigFile config) {
             foreach (var setting in EsperTweaks.Options) {
                 ConfigEntryBase entry = setting switch {
-                    Setting<bool> b => config.Bind(b.Section, b.Key, b.Default, new ConfigDescription(b.Description, null, "Hidden")),
-                    Setting<float> f => config.Bind(f.Section, f.Key, f.Default, new ConfigDescription(f.Description, new AcceptableValueRange<float>(f.Min, f.Max), "Hidden")),
+                    Setting<bool> b => config.Bind(b.Section, b.Key, b.Default, new ConfigDescription(b.Description)),
+                    Setting<float> f => config.Bind(f.Section, f.Key, f.Default, new ConfigDescription(f.Description, new AcceptableValueRange<float>(f.Min, f.Max))),
                     _ => throw new NotSupportedException(setting.GetType().Name),
                 };
                 _entries[setting] = entry;
-            }
-            try {
-                foreach (var section in SettingsPage.Sections())
-                    config.Bind(section, "Page", default(dummy), new ConfigDescription(section, null, SettingsPage.SectionPage(section)));
-            } catch (Exception e) {
-                EsperTweaks.LogWarning($"Settings: couldn't create BepisModSettings page ({e.Message})");
             }
             config.SaveOnConfigSet = false;
             var save = new SaveSoon(config.Save);
