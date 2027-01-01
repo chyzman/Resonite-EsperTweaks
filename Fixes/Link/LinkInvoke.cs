@@ -159,6 +159,7 @@ static class LinkInvoke {
     static Type? FindType(World world, string? name) {
         if (string.IsNullOrWhiteSpace(name)) return null;
         try { if (world.Types.DecodeType(name) is { } known) return known; } catch { /* bowomp */ }
+        if (name.StartsWith("[", StringComparison.Ordinal) && name.IndexOf(']') is var end and > 0) name = name.Substring(end + 1);
         return AccessTools.TypeByName(name);
     }
 
