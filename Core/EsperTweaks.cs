@@ -26,7 +26,7 @@ static class EsperTweaks {
 
     public static readonly Setting<bool> VrHotswap = Bool("VR", "vr_hotswap", "VR Hotswapping", true);
 
-    public static readonly Setting<bool> Foveation = Bool("Foveation", "foveation", "Foveate that shit", true,"(Requires renderer restart)");
+    public static readonly Setting<bool> Foveation = Bool("Foveation", "foveation", "Foveate that shit", true,"Requires renderer restart");
     public static readonly Setting<bool> FoveationEyeTracking = Bool("Foveation", "foveation_eye_tracking", "Track Eyes", true,"requires eye tracking (duh)");
 
     public static readonly Setting<bool> StickScroll = Bool("Stick scrolling", "stick_scroll", "Scroll UIs with your sticks", true);

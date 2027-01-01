@@ -13,7 +13,7 @@ abstract class Setting {
 
     internal abstract void Load(ISettingsStore store);
 
-    public string Description => Note == null ? Label : $"{Label}: {Note}";
+    public string Description => Note == null ? Label : $"{Label} ({Note})";
 }
 
 sealed class Setting<T> : Setting where T : struct {
